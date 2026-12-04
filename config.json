@@ -1,0 +1,112 @@
+{
+  "name": "Blind Verification Entry",
+  "namespace": "BlindVerificationEntry\\BlindVerificationEntry",
+  "description": "Blind double data entry within one record. A second person re-enters a form and each value is checked against the first entry as it's typed. Mismatches get a blind re-check, then are settled on the spot or by a reviewer. Link fields with the @VERIFY-ENTRY action tag.",
+  "framework-version": 14,
+  "compatibility": {
+    "redcap-version-min": "15.0.10",
+    "php-version-min": "8.1.0"
+  },
+  "authors": [
+    {
+      "name": "Gary Rains",
+      "email": "gary.rains@duke.edu",
+      "institution": "Duke University School of Medicine"
+    }
+  ],
+  "action-tags": [
+    {
+      "tag": "@VERIFY-ENTRY",
+      "description": "Blind Verification Entry: put on a field of the verification form, e.g. @VERIFY-ENTRY=\"weight_kg\". The value entered here is checked against that first entry field."
+    }
+  ],
+  "auth-ajax-actions": [
+    "compare",
+    "check_all",
+    "resolve",
+    "review_values",
+    "unlock",
+    "build_dictionary",
+    "clear_history"
+  ],
+  "links": {
+    "project": [
+      {
+        "name": "Entry Verification",
+        "icon": "fas fa-check-double",
+        "url": "pages/report.php",
+        "show-header-and-footer": true
+      },
+      {
+        "name": "Build Verification Form",
+        "icon": "fas fa-clone",
+        "url": "pages/build_form.php",
+        "show-header-and-footer": true
+      }
+    ]
+  },
+  "project-settings": [
+    {
+      "key": "resolution-mode",
+      "name": "<b>Who settles a mismatch that persists after the blind re-check</b>",
+      "type": "dropdown",
+      "choices": [
+        {
+          "value": "enterer",
+          "name": "The verifier, in a pop-up, with a required reason (default)"
+        },
+        {
+          "value": "reviewer",
+          "name": "A reviewer, from the Entry Verification page (the field is flagged)"
+        }
+      ]
+    },
+    {
+      "key": "rechecks",
+      "name": "<b>Blind re-checks before the first entry value is shown</b>",
+      "type": "dropdown",
+      "choices": [
+        {
+          "value": "1",
+          "name": "1 (default)"
+        },
+        {
+          "value": "2",
+          "name": "2"
+        }
+      ]
+    },
+    {
+      "key": "keep-status",
+      "name": "Don't change the form status automatically (default: a verification form is set to Complete when every checked field matches, and back to Incomplete if it's saved as Complete with mismatches)",
+      "type": "checkbox"
+    },
+    {
+      "key": "complete-first-entry",
+      "name": "Also set the first entry form to Complete when its verification form is fully verified (default: off; survey first entry forms are never changed)",
+      "type": "checkbox"
+    },
+    {
+      "key": "reason-optional",
+      "name": "Make the reason for settling a mismatch optional (default: required)",
+      "type": "checkbox"
+    },
+    {
+      "key": "case-sensitive",
+      "name": "Text comparisons are case-sensitive (default: off, and extra spaces are always ignored)",
+      "type": "checkbox"
+    },
+    {
+      "key": "allow-same-user",
+      "name": "Allow the person who entered the first form to verify it (admins only; not recommended)",
+      "type": "checkbox",
+      "super-users-only": true
+    },
+    {
+      "key": "reviewers",
+      "name": "Verification reviewers (users with Project Design rights are always reviewers)",
+      "type": "user-list",
+      "repeatable": true
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+/* Blind Verification Entry */
+.bve-banner { margin: 6px 0 10px; padding: 8px 12px; border-radius: 4px; font-size: 13px; line-height: 1.4; max-width: 800px; }
+.bve-banner-info { background: #eef5fc; border: 1px solid #b9d3ee; color: #1f3d5c; }
+.bve-banner-verified { background: #e7f5ea; border: 1px solid #9fd3ab; color: #1e6b31; font-weight: bold; }
+.bve-banner-locked { background: #fff6e0; border: 1px solid #e8c66a; color: #5c4200; font-weight: bold; }
+.bve-banner-blocked { background: #fdecea; border: 1px solid #f1aeb5; color: #7a1c24; font-weight: bold; }
+
+.bve-mark { display: inline-block; margin-left: 8px; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: normal; vertical-align: middle; }
+.bve-mark-ok { background: #e7f5ea; color: #1e6b31; }
+.bve-mark-open { background: #fff3cd; color: #6b4e00; }
+.bve-mark-flagged { background: #fde2cf; color: #7a3a00; }
+.bve-mark-error, .bve-mark-nofirst { background: #eee; color: #555; }
+
+.bve-no-close .ui-dialog-titlebar-close { display: none; }
+.bve-dialog { font-size: 13px; line-height: 1.45; }
+.bve-dialog .bve-strong { font-weight: bold; }
+.bve-dialog .bve-muted, .bve-report .bve-muted { color: #666; font-size: 12px; }
+.bve-values { border-collapse: collapse; margin: 8px 0 12px; width: 100%; }
+.bve-values th, .bve-values td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; vertical-align: top; }
+.bve-values th { background: #f6f6f6; width: 30%; font-weight: bold; }
+.bve-choices { margin: 6px 0; }
+.bve-choice { display: block; font-weight: normal; margin: 3px 0; cursor: pointer; }
+.bve-new { margin: 4px 0 10px 22px; }
+.bve-new .bve-new-input { width: 90%; max-width: 360px; }
+.bve-reason-label { display: block; font-weight: bold; margin-top: 8px; }
+.bve-reason { width: 100%; box-sizing: border-box; }
+.bve-error { margin-top: 8px; color: #a00; font-weight: bold; }
+
+/* Report page */
+.bve-report { max-width: 1100px; }
+.bve-report h4 { margin-top: 22px; }
+.bve-report table.bve-table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 13px; }
+.bve-report table.bve-table th, .bve-report table.bve-table td { border: 1px solid #ddd; padding: 4px 8px; text-align: left; }
+.bve-report table.bve-table th { background: #f3f3f3; }
+.bve-report .bve-num { text-align: right; }
+.bve-report .bve-issue { color: #7a4a00; }
+.bve-report .bve-empty { color: #666; font-style: italic; }
+.bve-tag { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: 11px; background: #fde2cf; color: #7a3a00; }
+.bve-filters { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0; }
+.bve-filters label { font-weight: normal; margin: 0; }
