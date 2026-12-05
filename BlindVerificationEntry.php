@@ -231,16 +231,10 @@ class BlindVerificationEntry extends AbstractExternalModule
     public function redcap_every_page_before_render($project_id = null)
     {
         if (!$project_id || !defined('PAGE') || PAGE !== 'DataEntry/index.php') return;
-        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') return;
-
-        $form = (string)($_GET['page'] ?? '');
-        if ($form === '') return;
-        $proj = $this->proj();
-        $event = (int)($_GET['event_id'] ?? 0) ?: (int)$proj->firstEventId;
-        $record = $_POST[$proj->table_pk] ?? ($_GET['id'] ?? null);
-        if ($record === null || $record === '') return;
-        $instance = $this->effectiveInstance($event, $form, $_GET['instance'] ?? 1);
-        $base = ['record' => (string)$record, 'dv_event' => $event, 'dv_instance' => $instance, 'dv_form' => $form, 'dv_user' => $this->username()];
+        $req = $this->dataEntryPost();
+        if ($req === null) return; // not a POST for one of this module's forms
+        list($record, $event, $instance, $form) = [$req['record'], $req['event'], $req['instance'], $req['form']];
+        $base = ['record' => $record, 'dv_event' => $event, 'dv_instance' => $instance, 'dv_form' => $form, 'dv_user' => $this->username()];
 
         if (in_array($form, $this->getAllSourceForms(), true) && $this->isLocked($record, $event, $instance, $form)) {
             $this->log('dv_blocked_save', $base + ['dv_reason' => 'form locked for verification']);
@@ -256,21 +250,56 @@ class BlindVerificationEntry extends AbstractExternalModule
         }
         // "Delete data for this form" on a first entry or verification form: record who did it.
         // (REDCap doesn't tell modules about deletions, so this is caught as the request arrives.)
-        if ((isset($targets[$form]) || in_array($form, $this->getAllSourceForms(), true)) && $this->isDeleteFormRequest()
-            && $this->formSaved($record, $event, $instance, $form)) {
+        if ($req['delete'] && $this->formSaved($record, $event, $instance, $form)) {
             $this->log('dv_deleted', $base + ['dv_how' => 'delete_button', 'dv_kind' => isset($targets[$form]) ? 'verification' : 'first_entry']);
         }
     }
 
-    /** Does this data entry POST ask REDCap to delete the form's data? */
-    private function isDeleteFormRequest()
+    /**
+     * Read and validate the data entry POST this hook cares about. Every value is checked as it's
+     * read (PHP input filters); anything that isn't a known module form, a valid event, a positive
+     * instance number and a plausible record name is ignored. Returns null if the hook has nothing to do.
+     */
+    private function dataEntryPost()
     {
-        $action = strtolower((string)($_POST['submit-action'] ?? ''));
-        if (strpos($action, 'deleteform') !== false || strpos($action, 'delete-form') !== false) return true;
-        foreach (array_keys($_POST) as $k) {
-            if (stripos((string)$k, 'submit-btn-deleteform') !== false) return true;
-        }
-        return false;
+        // Only saves (POSTs). INPUT_SERVER isn't reliable under FastCGI/PHP-FPM, so the method is read directly.
+        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? '')) !== 'POST') return null;
+
+        $form = $this->requestValue(INPUT_GET, 'page', FILTER_VALIDATE_REGEXP, ['regexp' => '/^[a-z][a-z0-9_]{0,99}$/']);
+        if ($form === null) return null;
+        if (!isset($this->getTargetForms()[$form]) && !in_array($form, $this->getAllSourceForms(), true)) return null;
+
+        $proj = $this->proj();
+        $event = $this->requestValue(INPUT_GET, 'event_id', FILTER_VALIDATE_INT, ['min_range' => 1]);
+        $event = $event === null ? (int)$proj->firstEventId : (int)$event;
+        if (!isset($proj->eventInfo[$event])) return null;
+
+        // Record names: up to 100 printable characters (no control characters).
+        $recordRule = ['regexp' => '/^[^\x00-\x1F\x7F]{1,100}$/u'];
+        $record = $this->requestValue(INPUT_POST, $proj->table_pk, FILTER_VALIDATE_REGEXP, $recordRule)
+               ?? $this->requestValue(INPUT_GET, 'id', FILTER_VALIDATE_REGEXP, $recordRule);
+        if ($record === null || trim($record) === '') return null;
+
+        $instance = $this->requestValue(INPUT_GET, 'instance', FILTER_VALIDATE_INT, ['min_range' => 1]);
+
+        // REDCap's "Delete data for this form" button: matched exactly, nothing else is inspected.
+        $delete = $this->requestValue(INPUT_POST, 'submit-action', FILTER_VALIDATE_REGEXP, ['regexp' => '/^submit-btn-deleteform$/']) !== null
+               || $this->requestValue(INPUT_POST, 'submit-btn-deleteform', FILTER_DEFAULT, []) !== null;
+
+        return [
+            'form' => $form,
+            'event' => $event,
+            'record' => trim($record),
+            'instance' => $this->effectiveInstance($event, $form, $instance === null ? 1 : (int)$instance),
+            'delete' => $delete,
+        ];
+    }
+
+    /** One validated request value (null if missing or invalid). Kept separate so it can be tested. */
+    protected function requestValue($type, $name, $filter, array $options)
+    {
+        $v = filter_input($type, $name, $filter, ['options' => $options]);
+        return ($v === null || $v === false) ? null : (string)$v;
     }
 
     public function redcap_module_link_check_display($project_id, $link)
