@@ -104,6 +104,13 @@ window.BVE = window.BVE || {};
     return $dlg;
   };
 
+  /** Read page settings the server wrote into data-config="..." on an element (escaped HTML attribute). */
+  B.readConfig = function (id) {
+    var el = document.getElementById(id);
+    if (!el) return null;
+    try { return JSON.parse(el.getAttribute('data-config') || 'null'); } catch (e) { return null; }
+  };
+
   B.ajax = function (module, action, payload) {
     return Promise.resolve(module.ajax(action, payload)).then(function (r) {
       if (r && r.error) throw new Error(r.error);

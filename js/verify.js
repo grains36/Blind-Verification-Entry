@@ -1,8 +1,9 @@
 /* Blind Verification Entry: data entry form behavior. */
 (function ($, B) {
   'use strict';
-  var C = window.BVE_CONFIG;
+  var C = B.readConfig('bve-config');
   if (!C) return;
+  C.module = window.BVE_MODULE;
 
   var M = C.module;
   var last = {};        // field -> last value sent for comparison
@@ -278,6 +279,7 @@
     var orig = window.dataEntrySubmit;
     window.dataEntrySubmit = function () {
       var self = this, args = arguments;
+      if (isDeleteRequest(args[0])) return orig.apply(self, args); // "Delete data for this form": not a save
       if (saveCleared) return orig.apply(self, args);
       if (busy) return false; // a verification pop-up is open
       var values = {};
@@ -293,6 +295,15 @@
     };
   }
 
+  function isDeleteRequest(a) {
+    var name = typeof a === 'string' ? a : (a && (a.name || a.id || (a.getAttribute && a.getAttribute('name')))) || '';
+    return /delete/i.test(String(name));
+  }
+
+  function statusSetToComplete() {
+    return String($('select[name="' + C.form + '_complete"]').val() || '') === '2';
+  }
+
   function showSaveWarning(open, proceed) {
     var blank = open.filter(function (m) { return m.blank; });
     var differ = open.filter(function (m) { return !m.blank; });
@@ -306,6 +317,9 @@
     list(differ.length === 1 ? 'Doesn\u2019t match the first entry:' : 'Don\u2019t match the first entry:', differ);
     list(blank.length === 1 ? 'Not entered yet:' : 'Not entered yet:', blank);
     $b.append(B.text('p', 'If you save anyway, these will show as open mismatches on the Entry Verification page until they\u2019re entered and checked.', 'bve-muted'));
+    if (!C.keepStatus && statusSetToComplete()) {
+      $b.append(B.text('p', 'The form will be saved as Incomplete. It can only be Complete when every checked field matches.', 'bve-strong'));
+    }
 
     B.dialog('Not everything is verified yet', $b, [
       {

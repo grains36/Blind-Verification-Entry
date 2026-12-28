@@ -141,6 +141,28 @@ Data values are never stored in the module's logs. Value changes appear in REDCa
     </table>
 <?php endif; ?>
 
+<h4>Deleted forms (<?= count($r['deleted']) ?>)</h4>
+<?php if (!$r['deleted']): ?>
+    <p class="bve-empty">None.</p>
+<?php else: ?>
+    <p class="bve-muted">REDCap doesn't tell modules about deletions. Deletions made with <i>Delete data for this form</i> are recorded with who did it. Anything else (a whole record deleted, the API, a data import) is only noticed when the form is next opened, so the time shown is when it was noticed and the user is unknown. REDCap's own Logging page has the full record. Newest first.</p>
+    <table class="bve-table">
+        <tr><th>When</th><th>Record</th><?php if ($r['longitudinal']): ?><th>Event</th><?php endif; ?><th>Instance</th><th>Form</th><th>Type</th><th>How</th><th>By</th></tr>
+        <?php foreach ($r['deleted'] as $x): ?>
+            <tr>
+                <td style="white-space:nowrap"><?= $h($x['when']) ?></td>
+                <td><?= $h($x['record']) ?></td>
+                <?php if ($r['longitudinal']): ?><td><?= $h($x['event_name']) ?></td><?php endif; ?>
+                <td><?= (int)$x['instance'] ?></td>
+                <td><?= $h($x['form']) ?></td>
+                <td><?= $h($x['kind']) ?></td>
+                <td><?= $h($x['how']) ?></td>
+                <td><?= $h($x['by']) ?></td>
+            </tr>
+        <?php endforeach; ?>
+    </table>
+<?php endif; ?>
+
 <h4>Locked first entry forms (<?= count($r['locks']) ?>)</h4>
 <?php if (!$r['locks']): ?>
     <p class="bve-empty">None.</p>
@@ -196,16 +218,19 @@ Data values are never stored in the module's logs. Value changes appear in REDCa
 <?php endif; ?>
 </div>
 
-<script>
-window.BVE_REPORT = {
-    module: <?= $module->getJavascriptModuleObjectName() ?>,
-    longitudinal: <?= $r['longitudinal'] ? 'true' : 'false' ?>,
-    settled: <?= json_encode($r['settled'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-    projectId: <?= (int)$module->getProjectId() ?>,
-    production: <?= $r['clearPermission']['production'] ? 'true' : 'false' ?>,
-    projectStatus: <?= json_encode($r['projectStatus']) ?>,
-    hasSettled: <?= $r['settled'] ? 'true' : 'false' ?>
-};
-</script>
+<?php
+// Page data (settled mismatches include free-text reasons) goes into an escaped attribute,
+// never into JavaScript source. report.js reads it with JSON.parse.
+$reportConfig = [
+    'longitudinal' => (bool)$r['longitudinal'],
+    'settled' => $r['settled'],
+    'projectId' => (int)$module->getProjectId(),
+    'production' => (bool)$r['clearPermission']['production'],
+    'projectStatus' => (string)$r['projectStatus'],
+    'hasSettled' => !empty($r['settled']),
+];
+?>
+<div id="bve-report-config" hidden data-config="<?= $module->escape(json_encode($reportConfig)) ?>"></div>
+<script>window.BVE_MODULE = <?= $module->getJavascriptModuleObjectName() ?>;</script>
 <script src="<?= $h($module->getUrl('js/common.js')) ?>"></script>
 <script src="<?= $h($module->getUrl('js/report.js')) ?>"></script>

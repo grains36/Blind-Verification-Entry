@@ -4,7 +4,7 @@
 
 Data is entered once on a **first entry form**. A second person re-enters it on a **verification form**. As each value is entered, the module checks it against the first entry. Typos are caught while the source document is still in hand. The verifier never sees the first entry unless a value still doesn't match after a blind re-check.
 
-Version 1.1
+Version 1.2
 
 ---
 
@@ -86,7 +86,7 @@ Comparisons always happen on the REDCap server. First entry values are never sen
 
 ## 3. Installation (REDCap administrators)
 
-1. **Copy the folder.** Put the `blind_verification_entry_vX.Y` folder (for example `blind_verification_entry_v1.1`) into REDCap's `modules/` directory. The folder name must keep its version suffix.
+1. **Copy the folder.** Put the `blind_verification_entry_vX.Y` folder (for example `blind_verification_entry_v1.2`) into REDCap's `modules/` directory. The folder name must keep its version suffix.
 2. **Enable it system-wide.** Go to **Control Center → External Modules → Manage**.
 3. **Enable it on a project.** Do this on the project's **External Modules** page, or let project designers do it if your settings allow.
 4. **Upgrading.** Copy the new version's folder next to the old one, then choose the new version in Control Center. Settings and the verification log carry over.
@@ -586,9 +586,12 @@ The module's log stays with the original project, so the copy starts with an emp
 
 ## 13. Changelog
 
+- **1.2**
+  - Security: page settings and report data (which include field labels and free-text reasons) are no longer written into JavaScript. They're placed in an escaped HTML attribute with `$module->escape()` and read with `JSON.parse`. This resolves the Psalm *TaintedTextWithQuotes* finding.
 - **1.1** (first public release)
   - Version numbers are now two-part: 1.1, 1.2, 1.3 and so on. REDCap treats 1.1 as newer than every 1.0.x test version.
   - New optional setting *Also set the first entry form to Complete when verified* (off by default; survey first entry forms are skipped).
+  - Request values checked on data entry saves (form, event, record, instance, delete button) are now read through PHP's input filters and validated, and the delete button is matched exactly.
   - **Complete means verified:** a verification form saved as Complete with any mismatch (or no first entry) is set back to Incomplete. The save warning says so.
   - Deleting a form with *Delete data for this form* is logged with who did it. Deletions made other ways are listed when they're noticed. New **Deleted forms** table on the Entry Verification page.
   - Fix: *Delete data for this form* on a verification form no longer triggers the save warning.

@@ -1638,10 +1638,11 @@ class BlindVerificationEntry extends AbstractExternalModule
     private function renderAssets(array $cfg, $script)
     {
         $this->initializeJavascriptModuleObject();
-        $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
         echo '<link rel="stylesheet" href="' . htmlspecialchars($this->getUrl('css/verify.css'), ENT_QUOTES) . '">';
-        echo '<script>window.BVE_CONFIG = ' . json_encode($cfg, $flags) . ';'
-           . 'window.BVE_CONFIG.module = ' . $this->getJavascriptModuleObjectName() . ';</script>';
+        // Page settings (which include field labels from the data dictionary) go into an escaped
+        // attribute, never into JavaScript source. verify.js reads them with JSON.parse.
+        echo '<div id="bve-config" hidden data-config="' . $this->escape(json_encode($cfg)) . '"></div>';
+        echo '<script>window.BVE_MODULE = ' . $this->getJavascriptModuleObjectName() . ';</script>';
         echo '<script src="' . htmlspecialchars($this->getUrl('js/common.js'), ENT_QUOTES) . '"></script>';
         echo '<script src="' . htmlspecialchars($this->getUrl($script), ENT_QUOTES) . '"></script>';
     }

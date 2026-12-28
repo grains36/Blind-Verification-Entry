@@ -1,6 +1,8 @@
 /* Blind Verification Entry: reviewer page. */
 (function ($, B) {
   'use strict';
+  var cfg = B.readConfig('bve-report-config');
+  if (cfg) { cfg.module = window.BVE_MODULE; window.BVE_REPORT = cfg; }
   var M = window.BVE_REPORT && window.BVE_REPORT.module;
   if (!M) return;
 
